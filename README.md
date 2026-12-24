@@ -18,7 +18,7 @@ It has a home page and a case study for each project: the problem, how it works,
 
 ## Run it
 
-Needs Node 22.12 or newer.
+Needs Node 22.23.4 or newer.
 
 ```bash
 npm install

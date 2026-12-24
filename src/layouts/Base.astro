@@ -69,8 +69,9 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person,
 <main id="main"><slot /></main>
 <footer class="wrap foot">
   <p>Nimish Awasthi, Jaipur, India</p>
-  <p><a href={me.github}>GitHub</a> <a href={me.linkedin}>LinkedIn</a>{me.email && <> <a href={'mailto:' + me.email}>Email</a></>}</p>
+  <p><a href={me.github} target="_blank" rel="noopener">GitHub</a> <a href={me.linkedin} target="_blank" rel="noopener">LinkedIn</a>{me.email && <> <a href={'mailto:' + me.email} data-copy={me.email}>Copy email</a></>}</p>
 </footer>
+<p id="toast" role="status"></p>
 <canvas id="doodle" aria-hidden="true"></canvas>
 <script>import '../pencil.js';</script>
 </body>

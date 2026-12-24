@@ -58,6 +58,18 @@ document.getElementById('theme').addEventListener('click', () => {
   store.set('theme', root.dataset.theme);
 });
 
+// Email links copy the address. Without JavaScript, or if copying is refused, they open the mail app as usual.
+const toast = document.getElementById('toast');
+let toastTimer;
+for (const a of document.querySelectorAll('[data-copy]')) a.addEventListener('click', async (e) => {
+  if (!navigator.clipboard || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  try { await navigator.clipboard.writeText(a.dataset.copy); } catch { location.href = a.href; return; }
+  toast.textContent = `Copied ${a.dataset.copy}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.textContent = ''; }, 3000);
+});
+
 const written = document.querySelector('.written');
 const WRITE = 1.7;
 function write() {

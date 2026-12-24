@@ -33,7 +33,7 @@ const graph = [
           <p>{p.line}</p>
           <p class="fig"><span class="big">{p.big}</span><span>{p.bigLabel}</span></p>
           <p class="stack">{p.stack.join(', ')}</p>
-          <p class="links"><a href={`/projects/${p.slug}`} aria-label={`How I built it: ${p.name}`}>How I built it</a><a href={p.demo} aria-label={`Live demo: ${p.name}`}>Live demo</a><a href={p.repo} aria-label={`Code: ${p.name} on GitHub`}>Code</a></p>
+          <p class="links"><a href={`/projects/${p.slug}`} aria-label={`How I built it: ${p.name}`}>How I built it</a><a href={p.demo} target="_blank" rel="noopener" aria-label={`Live demo: ${p.name}`}>Live demo</a><a href={p.repo} target="_blank" rel="noopener" aria-label={`Code: ${p.name} on GitHub`}>Code</a></p>
         </div>
       </article>
     ))}
@@ -74,6 +74,6 @@ const graph = [
 <section class="wrap contact" id="contact">
   <h2>Have an internship in mind?</h2>
   <p>Tell me about the team and what you're building.</p>
-  <div class="acts">{me.email && <a class="btn main" href={'mailto:' + me.email}>Email me</a>}<a class={me.email ? 'btn' : 'btn main'} href={me.linkedin}>Message me on LinkedIn</a><a class="btn" href={me.github}>GitHub</a></div>
+  <div class="acts">{me.email && <a class="btn main" href={'mailto:' + me.email} data-copy={me.email}>Copy my email</a>}<a class={me.email ? 'btn' : 'btn main'} href={me.linkedin} target="_blank" rel="noopener">Message me on LinkedIn</a><a class="btn" href={me.github} target="_blank" rel="noopener">GitHub</a></div>
 </section>
 </Base>

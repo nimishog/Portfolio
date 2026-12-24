@@ -39,6 +39,13 @@ for (const path of pages) {
       }
     });
 
+    test('external links, and only those, open in a new tab', async ({ page }) => {
+      await page.goto(path);
+      const wrong = await page.evaluate(() => [...document.links]
+        .filter((a) => a.protocol.startsWith('http') && (a.origin !== location.origin) !== (a.target === '_blank')).map((a) => a.href));
+      expect(wrong).toEqual([]);
+    });
+
     for (const colorScheme of ['light', 'dark']) {
       test(`is accessible in ${colorScheme}`, async ({ page }) => {
         await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -64,9 +71,21 @@ test('visible answers match the FAQ data', async ({ page }) => {
   expect(await page.locator('.faq p').allTextContents()).toEqual(faq.map((q) => q.acceptedAnswer.text));
 });
 
-test('email button and resume work', async ({ page }) => {
+test('email links copy the address', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
-  await expect(page.locator('#contact').getByRole('link', { name: 'Email me' })).toHaveAttribute('href', 'mailto:test@example.com');
+  for (const [area, name] of [['#contact', 'Copy my email'], ['footer', 'Copy email']]) {
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    const link = page.locator(area).getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', 'mailto:test@example.com'); // still works without JavaScript
+    await link.click();
+    await expect(page.getByRole('status')).toHaveText('Copied test@example.com');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('test@example.com');
+  }
+  await expect(page.getByRole('status')).toBeEmpty();
+});
+
+test('resume downloads', async ({ page }) => {
   const pdf = await page.request.get('/nimish-awasthi-resume.pdf');
   expect(pdf.status()).toBe(200);
   expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');

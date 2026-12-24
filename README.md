@@ -31,7 +31,7 @@ npm run build          # output in dist/
 
 | Setting | What it does |
 |---|---|
-| `CONTACT_EMAIL` | Turns on the email links. Empty hides them. |
+| `CONTACT_EMAIL` | Turns on the email links, which copy the address when clicked. Empty hides them. |
 | `SITE_URL` | Address used in canonical links, previews and the sitemap. Defaults to the Vercel address. |
 
 ## Edit it

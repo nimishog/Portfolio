@@ -6,7 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "og": "node scripts/og.mjs"
+    "og": "node scripts/og.mjs",
+    "deploy": "vercel build --prod --yes && vercel deploy --prebuilt --prod --yes"
   },
   "keywords": [],
   "author": "",

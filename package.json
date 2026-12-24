@@ -1,0 +1,23 @@
+{
+  "name": "nimish-portfolio",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "og": "node scripts/og.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@fontsource/gochi-hand": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,76 @@
+---
+import '@fontsource/gochi-hand/latin-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-400.css';
+import '@fontsource/atkinson-hyperlegible/latin-700.css';
+import '../styles.css';
+import hand from '@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2?url';
+import body from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
+import { me } from '../data/site.js';
+const { title, description, og = '/og/home.png', type = 'website', graph = [], noindex = false } = Astro.props;
+const abs = (p) => new URL(p, Astro.site).href;
+const path = Astro.url.pathname.replace(/(\/index)?\.html$/, '').replace(/\/$/, '');
+const canonical = abs(path || '/');
+const person = {
+  '@type': 'Person', '@id': abs('/#person'), name: me.name, url: abs('/'), ...(me.email && { email: me.email }),
+  description: me.description, sameAs: [me.github, me.linkedin],
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Manipal University Jaipur', url: 'https://jaipur.manipal.edu/' },
+  award: ['Dean’s List, 2nd semester, Manipal University Jaipur', 'Dean’s List, 3rd semester, Manipal University Jaipur'],
+  knowsAbout: ['Retrieval-augmented generation', 'Vector search', 'MLOps', 'Data drift detection', 'Backend engineering', 'AWS Lambda', 'PostgreSQL', 'Python', 'C++'],
+};
+const site = { '@type': 'WebSite', '@id': abs('/#website'), url: abs('/'), name: me.name, inLanguage: 'en', publisher: { '@id': abs('/#person') } };
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person, site, ...graph] }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content={me.name} />
+<meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+{!noindex && <link rel="canonical" href={canonical} />}
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={me.name} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={abs(og)} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={title} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#f8f9f3" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#15211d" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="preload" href={hand} as="font" type="font/woff2" crossorigin />
+<link rel="preload" href={body} as="font" type="font/woff2" crossorigin />
+<script is:inline>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script is:inline type="application/ld+json" set:html={ld} />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap top">
+  <a class="mark" href="/" aria-label="na. Nimish Awasthi, home">na.</a>
+  <nav aria-label="Main">
+    <a href="/#work">Projects</a><a href="/#about">About</a><a href="/#contact">Contact</a><a href={me.resume}>Resume</a>
+  </nav>
+  <div class="tools">
+    <button id="sound" type="button" aria-pressed="true" aria-label="Pencil sound" title="Pencil sound">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z"/><path class="on" d="M15.5 9q2 3 0 6M18.3 6.8q3.6 5.2 0 10.4"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+    </button>
+    <button id="theme" type="button" aria-label="Switch between light and dark" title="Light or dark">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main"><slot /></main>
+<footer class="wrap foot">
+  <p>Nimish Awasthi, Jaipur, India</p>
+  <p><a href={me.github}>GitHub</a> <a href={me.linkedin}>LinkedIn</a>{me.email && <> <a href={'mailto:' + me.email}>Email</a></>}</p>
+</footer>
+<canvas id="doodle" aria-hidden="true"></canvas>
+<script>import '../pencil.js';</script>
+</body>
+</html>

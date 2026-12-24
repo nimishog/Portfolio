@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import { me, faq } from '../data/site.js';
+import { projects } from '../data/projects.js';
+const abs = (p) => new URL(p, Astro.site).href;
+const graph = [
+  { '@type': 'ProfilePage', '@id': abs('/#page'), url: abs('/'), name: me.title, description: me.description, dateModified: new Date().toISOString().slice(0, 10), isPartOf: { '@id': abs('/#website') }, mainEntity: { '@id': abs('/#person') } },
+  { '@type': 'ItemList', name: 'Projects by Nimish Awasthi', itemListElement: projects.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.name, url: abs(`/projects/${p.slug}`) })) },
+  { '@type': 'FAQPage', '@id': abs('/#faq'), mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={me.title} description={me.description} type="profile" graph={graph}>
+<section class="wrap hero">
+  <div>
+    <h1><span class="hand hello">hey, I'm </span><br /><span class="name"><span class="written go">Nimish Awasthi</span><svg class="pencil" viewBox="0 0 60 60" aria-hidden="true"><path d="M2 58l5-18L44 3l13 13-37 37z" fill="var(--mark)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M2 58l5-18 13 13z" fill="currentColor"/></svg></span></h1>
+    <p class="lead">I build <mark>AI and backend systems</mark>, put them on AWS, then load-test them until something gives. I'm a third-year Computer Science (Data Science) student at Manipal University Jaipur, looking for an internship.</p>
+    <div class="acts"><a class="btn main" href={me.resume}>Get my resume (PDF)</a><a class="btn" href="#work">See the projects</a><button class="again" id="rewrite" type="button">Write my name again</button></div>
+  </div>
+  <Art kind="desk" />
+</section>
+
+<section class="wrap" id="work">
+  <h2>Things I've built and measured</h2>
+  <div class="projects">
+    {projects.map((p, i) => (
+      <article class="card">
+        <a class="shot" href={`/projects/${p.slug}`} tabindex="-1" aria-hidden="true"><Image src={p.img} alt="" widths={[360, 560, 960]} sizes="(max-width:820px) 90vw, 500px" loading={i ? 'lazy' : 'eager'} /></a>
+        <div>
+          <p class="kind">{p.kind}</p>
+          <h3><a href={`/projects/${p.slug}`}>{p.name}</a></h3>
+          <p>{p.line}</p>
+          <p class="fig"><span class="big">{p.big}</span><span>{p.bigLabel}</span></p>
+          <p class="stack">{p.stack.join(', ')}</p>
+          <p class="links"><a href={`/projects/${p.slug}`} aria-label={`How I built it: ${p.name}`}>How I built it</a><a href={p.demo} aria-label={`Live demo: ${p.name}`}>Live demo</a><a href={p.repo} aria-label={`Code: ${p.name} on GitHub`}>Code</a></p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="wrap" id="about">
+  <div class="about">
+    <div>
+      <h2>How I got here</h2>
+      <ol class="line">
+        <li><b>December 2026</b>Three projects live on AWS, each with published load tests and benchmarks.</li>
+        <li><b>September 2026</b>Joined a team of four to start CuraCare at a hackathon, then finished it on my own.</li>
+        <li><b>July to November 2025</b>Dean's List again, with a 9.36 GPA. Took data structures, object-oriented programming and data mining.</li>
+        <li><b>January to May 2025</b>First Dean's List, with a 9.17 GPA.</li>
+        <li><b>August 2024</b>Started a B.Tech in Computer Science and Engineering (Data Science) at Manipal University Jaipur. CGPA so far: 8.62 out of 10, through the fourth semester.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>What I work with</h2>
+      <dl class="kit">
+        <dt>Languages</dt><dd>Python, C++, JavaScript, TypeScript, SQL</dd>
+        <dt>Backend and web</dt><dd>FastAPI, Node.js, Express, React</dd>
+        <dt>Machine learning</dt><dd>Retrieval-augmented generation, embedding fine-tuning, drift detection, scikit-learn, ONNX</dd>
+        <dt>Data</dt><dd>PostgreSQL, pgvector, Redis, DynamoDB</dd>
+        <dt>Running it</dt><dd>AWS Lambda, Docker, GitHub Actions, k6, Grafana, Linux</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="paper"><Art kind="knight" /><Art kind="poster1" /><Art kind="book" /><Art kind="poster2" /></div>
+</section>
+
+<section class="wrap" id="faq">
+  <h2>Quick answers</h2>
+  <div class="faq">{faq.map((f, i) => <details open={i === 0}><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
+</section>
+
+<section class="wrap contact" id="contact">
+  <h2>Have an internship in mind?</h2>
+  <p>Tell me about the team and what you're building.</p>
+  <div class="acts">{me.email && <a class="btn main" href={'mailto:' + me.email}>Email me</a>}<a class={me.email ? 'btn' : 'btn main'} href={me.linkedin}>Message me on LinkedIn</a><a class="btn" href={me.github}>GitHub</a></div>
+</section>
+</Base>

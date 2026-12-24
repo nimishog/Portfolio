@@ -1,5 +1,7 @@
 # Portfolio
 
+[![CI/CD](https://github.com/nimishog/Portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nimishog/Portfolio/actions/workflows/ci.yml)
+
 Personal site of Nimish Awasthi, live at **[nimish-awasthi.vercel.app](https://nimish-awasthi.vercel.app)**.
 
 It has a home page and a case study for each project: the problem, how it works, measured results and what went wrong.
@@ -42,13 +44,33 @@ npm run build          # output in dist/
 | Drawings | `src/components/Art.astro` |
 | Colours and layout | `src/styles.css` |
 | Resume | `public/nimish-awasthi-resume.pdf` |
-| Link-preview images | `scripts/og.mjs`, then `npm run og` (needs Playwright) |
+| Link-preview images | `scripts/og.mjs`, then `npm run og` (needs `npx playwright install chromium`) |
+
+## Test
+
+```bash
+npx playwright install chromium   # once
+npm test
+```
+
+This builds the site and checks every page in a browser: errors, links, metadata, structured data, accessibility in both themes, phone width, sound and theme settings.
 
 ## Deploy
 
-```bash
-npm i -g vercel && vercel login   # once
-npm run deploy
-```
+Every push to `main` runs [CI/CD](.github/workflows/ci.yml):
 
-This builds locally, so `.env` is used and never uploaded as a setting. Pushing to GitHub does not deploy. If you connect the repository to Vercel for automatic deploys, add `CONTACT_EMAIL` in the project's environment variables first.
+1. **Test.** If anything fails, nothing is deployed.
+2. **Deploy** to Vercel.
+3. **Check the live site.** If it isn't serving the new version correctly, the previous one is restored.
+
+Pull requests run the tests only.
+
+The workflow reads these from the repository's Actions settings:
+
+| Name | Kind |
+|---|---|
+| `VERCEL_TOKEN` | Secret, from [vercel.com/account/tokens](https://vercel.com/account/tokens) |
+| `CONTACT_EMAIL` | Secret; ends up visible on the site |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Variables |
+
+To deploy by hand, install the Vercel CLI, run `vercel login` and `vercel link`, then `npm run deploy`. It uses `CONTACT_EMAIL` from `.env`.

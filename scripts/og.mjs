@@ -1,7 +1,7 @@
 // Draws the 1200x630 link-preview images. Run after changing a project's headline figures: npm run og
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync } from 'node:fs';
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT || 'playwright');
+const { chromium } = createRequire(import.meta.url)('playwright');
 const f64 = (p) => readFileSync(new URL(`../node_modules/@fontsource/${p}`, import.meta.url)).toString('base64');
 const hand = f64('gochi-hand/files/gochi-hand-latin-400-normal.woff2'), text = f64('atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2');
 const cards = [

@@ -1,0 +1,80 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build and test in a browser
+        run: npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: playwright-report, path: playwright-report, retention-days: 7 }
+
+  deploy:
+    name: Deploy to Vercel
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: { group: production, cancel-in-progress: false }
+    env:
+      SITE: https://nimish-awasthi.vercel.app
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+    steps:
+      - name: Check settings
+        run: |
+          for name in VERCEL_ORG_ID VERCEL_PROJECT_ID VERCEL_TOKEN CONTACT_EMAIL; do
+            [ -n "${!name}" ] || { echo "::error::$name is not set in the repository's Actions settings, so nothing was deployed"; missing=1; }
+          done
+          [ -z "$missing" ]
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm install --global vercel@latest
+      - name: Record the deployment that is live now
+        id: prev
+        run: |
+          url=$(vercel inspect "$SITE" --token="$VERCEL_TOKEN" 2>&1 | awk '$1=="url"{print $2; exit}')
+          [ -n "$url" ] || { echo "::error::Could not find the live deployment to roll back to"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Build and deploy
+        id: deploy
+        run: |
+          source scripts/promote.sh
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          promote "$url"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Check the live site
+        id: smoke
+        run: node scripts/smoke.mjs "$SITE" "${GITHUB_SHA::7}"
+      - name: Roll back
+        if: failure() && steps.deploy.outcome == 'success' && steps.smoke.outcome == 'failure'
+        run: |
+          source scripts/promote.sh
+          promote "${{ steps.prev.outputs.url }}"
+          node scripts/smoke.mjs "$SITE"
+          echo "The new version failed its check, so the previous one was restored." >> "$GITHUB_STEP_SUMMARY"
+      - if: success()
+        run: echo "Live at $SITE" >> "$GITHUB_STEP_SUMMARY"

@@ -28,6 +28,7 @@ const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': [person,
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="author" content={me.name} />
+<meta name="version" content={(process.env.GITHUB_SHA || "local").slice(0, 7)} />
 <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
 {!noindex && <link rel="canonical" href={canonical} />}
 <meta property="og:type" content={type} />
